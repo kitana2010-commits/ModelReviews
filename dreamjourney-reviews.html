@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#0a0612" />
+<title>DreamjourneyAI · Model Reviews</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..900&family=Manrope:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  /* ───── Foundations ───── */
+  :root{
+    --bg-0:#06040d;
+    --bg-1:#0a0712;
+    --bg-2:#110a1f;
+    --ink:#f3eadc;
+    --ink-soft:#c8bdb0;
+    --ink-mute:#8a7e91;
+    --line:rgba(243,234,220,.08);
+    --line-strong:rgba(243,234,220,.18);
+    --glass:rgba(20,12,32,.55);
+    --glass-bright:rgba(28,18,42,.7);
+    --glow:rgba(180,140,255,.25);
+    --accent:#e9c46a;        /* moonlight gold */
+    --accent-2:#b794f6;      /* lavender */
+    --accent-3:#7fdfff;      /* aurora cyan */
+    --danger:#ff6b8a;
+    --success:#8de1b4;
+
+    /* Mythological accent palette — each model its own light */
+    --c-amaterasu:#ffb858;   /* sun goddess - gold */
+    --c-athena:#cfd4c0;      /* wisdom - olive silver */
+    --c-gaia:#7ec488;        /* earth - moss green */
+    --c-nyx:#7b6cf6;         /* night - deep violet */
+    --c-minerva:#7bb0ff;     /* wisdom roman - blue */
+    --c-modelx:#ff7ed4;      /* mystery - magenta */
+    --c-darkknight:#d65a5a;  /* deep red */
+    --c-magnum:#e96f3a;      /* bold ember */
+    --c-unslopnemo:#5ed3c8;  /* ocean teal */
+    --c-wizard:#c994f7;      /* mystic purple */
+    --c-command:#65e1ff;     /* tech cyan */
+  }
+
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+  body{
+    font-family:'Manrope',ui-sans-serif,system-ui,sans-serif;
+    background:var(--bg-0);
+    color:var(--ink);
+    min-height:100vh;
+    overflow-x:hidden;
+    line-height:1.6;
+    font-weight:400;
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+  }
+
+  /* ───── Cosmic background system ───── */
+  .cosmos{
+    position:fixed;inset:0;z-index:-2;
+    background:
+      radial-gradient(ellipse 80% 60% at 50% -10%, rgba(123,108,246,.25), transparent 60%),
+      radial-gradient(ellipse 60% 50% at 90% 30%, rgba(233,111,58,.12), transparent 60%),
+      radial-gradient(ellipse 70% 50% at 10% 70%, rgba(127,223,255,.10), transparent 60%),
+      linear-gradient(180deg, #06040d 0%, #0a0712 40%, #08051a 100%);
+  }
+
+  /* Aurora — soft drifting bands */
+  .aurora{
+    position:fixed;inset:-20%;z-index:-1;pointer-events:none;
+    filter:blur(80px) saturate(1.2);
+    opacity:.55;
+    animation:drift 24s ease-in-out infinite alternate;
+  }
+  .aurora::before,.aurora::after{
+    content:"";position:absolute;border-radius:50%;
+  }
+  .aurora::before{
+    width:55%;height:55%;left:10%;top:5%;
+    background:radial-gradient(circle, rgba(180,148,246,.45), transparent 70%);
+    animation:floatA 18s ease-in-out infinite alternate;
+  }
+  .aurora::after{
+    width:50%;height:50%;right:5%;bottom:10%;
+    background:radial-gradient(circle, rgba(127,223,255,.35), transparent 70%);
+    animation:floatB 22s ease-in-out infinite alternate;
+  }
+  @keyframes drift{0%{transform:translate(0,0)}100%{transform:translate(-2%,2%)}}
+  @keyframes floatA{0%{transform:translate(0,0) scale(1)}100%{transform:translate(8%,12%) scale(1.15)}}
+  @keyframes floatB{0%{transform:translate(0,0) scale(1)}100%{transform:translate(-10%,-8%) scale(1.1)}}
+
+  /* Stars */
+  .stars{position:fixed;inset:0;z-index:-1;pointer-events:none}
+  .stars span{
+    position:absolute;width:2px;height:2px;border-radius:50%;
+    background:#fff;opacity:.6;
+    animation:twinkle var(--d,4s) ease-in-out infinite;
+    animation-delay:var(--delay,0s);
+  }
+  @keyframes twinkle{
+    0%,100%{opacity:.2;transform:scale(.8)}
+    50%{opacity:1;transform:scale(1.2);box-shadow:0 0 8px rgba(255,255,255,.6)}
+  }
+
+  /* Grain overlay */
+  .grain{
+    position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.04;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+    mix-blend-mode:overlay;
+  }
+
+  /* ───── Layout ───── */
+  .wrap{
+    position:relative;z-index:1;
+    max-width:780px;
+    margin:0 auto;
+    padding:clamp(2rem,6vw,5rem) clamp(1.1rem,4vw,2rem) 4rem;
+  }
+
+  /* ───── Hero ───── */
+  .hero{
+    text-align:center;
+    margin-bottom:clamp(2.5rem,7vw,4.5rem);
+    opacity:0;transform:translateY(20px);
+    animation:rise .9s .1s ease-out forwards;
+  }
+  @keyframes rise{to{opacity:1;transform:translateY(0)}}
+
+  .eyebrow{
+    display:inline-flex;align-items:center;gap:.55rem;
+    font-family:'JetBrains Mono',monospace;
+    font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;
+    color:var(--ink-mute);
+    padding:.4rem .8rem;
+    border:1px solid var(--line);
+    border-radius:999px;
+    background:rgba(255,255,255,.02);
+    backdrop-filter:blur(10px);
+    margin-bottom:1.5rem;
+  }
+  .eyebrow::before{
+    content:"";width:6px;height:6px;border-radius:50%;
+    background:var(--accent);
+    box-shadow:0 0 12px var(--accent);
+    animation:pulse 2.4s ease-in-out infinite;
+  }
+  @keyframes pulse{50%{opacity:.4}}
+
+  h1{
+    font-family:'Fraunces',serif;
+    font-weight:300;
+    font-size:clamp(2.3rem,7vw,4.4rem);
+    line-height:1.02;
+    letter-spacing:-.02em;
+    margin-bottom:1.2rem;
+    background:linear-gradient(180deg, #fff 0%, #f3eadc 40%, #b794f6 100%);
+    -webkit-background-clip:text;background-clip:text;
+    color:transparent;
+  }
+  h1 .ital{font-style:italic;font-weight:300;letter-spacing:-.01em}
+
+  .intro{
+    color:var(--ink-soft);
+    font-size:clamp(.98rem,2.4vw,1.08rem);
+    max-width:54ch;margin:0 auto;
+    line-height:1.65;
+  }
+  .intro p+p{margin-top:1rem}
+  .intro .heart{
+    display:inline-block;color:var(--accent-2);
+    animation:beat 1.6s ease-in-out infinite;
+  }
+  @keyframes beat{0%,100%{transform:scale(1)}30%{transform:scale(1.25)}}
+
+  /* Divider with star */
+  .divider{
+    display:flex;align-items:center;justify-content:center;
+    gap:1rem;margin:clamp(2rem,5vw,3rem) auto;
+    color:var(--ink-mute);
+  }
+  .divider::before,.divider::after{
+    content:"";height:1px;flex:1;max-width:120px;
+    background:linear-gradient(90deg,transparent,var(--line-strong),transparent);
+  }
+  .divider svg{width:14px;height:14px;color:var(--accent)}
+
+  /* ───── Form ───── */
+  form{display:flex;flex-direction:column;gap:clamp(1rem,3vw,1.5rem)}
+
+  .card{
+    position:relative;
+    background:var(--glass);
+    border:1px solid var(--line);
+    border-radius:18px;
+    padding:clamp(1.1rem,3.2vw,1.6rem);
+    backdrop-filter:blur(20px);
+    -webkit-backdrop-filter:blur(20px);
+    transition:border-color .35s, transform .35s;
+    opacity:0;transform:translateY(15px);
+    animation:rise .7s ease-out forwards;
+  }
+  .card:hover{border-color:var(--line-strong)}
+  /* stagger */
+  .card:nth-child(1){animation-delay:.25s}
+  .card:nth-child(2){animation-delay:.32s}
+  .card:nth-child(3){animation-delay:.39s}
+  .card:nth-child(4){animation-delay:.46s}
+  .card:nth-child(5){animation-delay:.53s}
+  .card:nth-child(6){animation-delay:.6s}
+
+  .card-head{
+    display:flex;align-items:baseline;justify-content:space-between;
+    gap:1rem;margin-bottom:1rem;flex-wrap:wrap;
+  }
+  .label{
+    font-family:'Fraunces',serif;
+    font-weight:400;
+    font-size:clamp(1.1rem,3vw,1.35rem);
+    letter-spacing:-.01em;
+    color:var(--ink);
+  }
+  .label .num{
+    font-family:'JetBrains Mono',monospace;
+    font-size:.7rem;
+    color:var(--ink-mute);
+    margin-right:.6rem;
+    letter-spacing:.1em;
+  }
+  .hint{
+    font-size:.78rem;color:var(--ink-mute);
+    font-family:'JetBrains Mono',monospace;
+    letter-spacing:.06em;
+  }
+
+  /* Inputs */
+  input[type="text"], textarea{
+    width:100%;
+    font-family:'Manrope',sans-serif;
+    font-size:.97rem;
+    color:var(--ink);
+    background:rgba(0,0,0,.25);
+    border:1px solid var(--line);
+    border-radius:12px;
+    padding:.85rem 1rem;
+    transition:border-color .25s, background .25s, box-shadow .25s;
+    resize:vertical;
+    line-height:1.55;
+  }
+  input::placeholder, textarea::placeholder{color:var(--ink-mute);opacity:.6}
+  input:focus, textarea:focus{
+    outline:none;
+    border-color:var(--accent-2);
+    background:rgba(0,0,0,.4);
+    box-shadow:0 0 0 4px rgba(180,148,246,.12), 0 0 40px rgba(180,148,246,.08);
+  }
+  textarea{min-height:90px}
+
+  /* Favorite model picker — chip grid */
+  .chips{
+    display:grid;
+    grid-template-columns:repeat(auto-fill, minmax(110px, 1fr));
+    gap:.55rem;
+  }
+  .chip{
+    position:relative;
+    display:flex;align-items:center;justify-content:center;
+    gap:.4rem;
+    padding:.7rem .5rem;
+    border:1px solid var(--line);
+    border-radius:10px;
+    background:rgba(0,0,0,.2);
+    color:var(--ink-soft);
+    cursor:pointer;
+    font-size:.85rem;
+    font-weight:500;
+    transition:all .25s ease;
+    text-align:center;
+    user-select:none;
+  }
+  .chip:hover{border-color:var(--line-strong);background:rgba(0,0,0,.35);color:var(--ink);transform:translateY(-1px)}
+  .chip.active{
+    border-color:var(--chip-color, var(--accent));
+    color:#fff;
+    background:linear-gradient(180deg, rgba(255,255,255,.04), color-mix(in oklab, var(--chip-color, var(--accent)) 18%, transparent));
+    box-shadow:0 0 0 1px var(--chip-color, var(--accent)), 0 8px 24px -8px var(--chip-color, var(--accent));
+  }
+  .chip .dot{
+    width:7px;height:7px;border-radius:50%;
+    background:var(--chip-color, var(--accent));
+    box-shadow:0 0 8px var(--chip-color, var(--accent));
+  }
+
+  /* Model review cards */
+  .model{
+    position:relative;
+    background:rgba(0,0,0,.22);
+    border:1px solid var(--line);
+    border-left:2px solid var(--m-color, var(--accent));
+    border-radius:12px;
+    padding:1rem 1.1rem;
+    transition:border-color .25s, transform .25s;
+  }
+  .model:hover{border-left-color:var(--m-color, var(--accent))}
+  .model:focus-within{
+    border-color:color-mix(in oklab, var(--m-color, var(--accent)) 50%, transparent);
+    box-shadow:0 0 30px -10px var(--m-color, var(--accent));
+  }
+  .model-head{
+    display:flex;align-items:center;justify-content:space-between;
+    margin-bottom:.55rem;gap:.75rem;
+  }
+  .model-name{
+    font-family:'Fraunces',serif;
+    font-size:1.08rem;
+    font-weight:500;
+    color:#fff;
+    letter-spacing:.005em;
+    display:flex;align-items:center;gap:.55rem;
+  }
+  .model-name::before{
+    content:"";width:8px;height:8px;border-radius:50%;
+    background:var(--m-color, var(--accent));
+    box-shadow:0 0 10px var(--m-color, var(--accent));
+  }
+  .model-tag{
+    font-family:'JetBrains Mono',monospace;
+    font-size:.65rem;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--ink-mute);
+    opacity:.7;
+  }
+  .model textarea{
+    border:1px solid transparent;
+    background:rgba(0,0,0,.2);
+    min-height:60px;font-size:.92rem;
+  }
+  .model textarea:focus{
+    border-color:color-mix(in oklab, var(--m-color, var(--accent)) 60%, transparent);
+    box-shadow:0 0 0 3px color-mix(in oklab, var(--m-color, var(--accent)) 15%, transparent);
+  }
+
+  /* Credit row */
+  .credit-row{
+    display:flex;flex-direction:column;gap:.6rem;
+  }
+  .toggle-row{
+    display:flex;align-items:center;gap:.6rem;
+    padding:.65rem .85rem;
+    background:rgba(0,0,0,.2);
+    border:1px solid var(--line);
+    border-radius:10px;
+    cursor:pointer;
+    font-size:.9rem;
+    color:var(--ink-soft);
+    transition:border-color .2s, background .2s;
+  }
+  .toggle-row:hover{border-color:var(--line-strong);color:var(--ink)}
+  .toggle-row input{display:none}
+  .toggle-box{
+    width:18px;height:18px;border-radius:5px;
+    border:1.5px solid var(--ink-mute);
+    display:grid;place-items:center;
+    transition:all .2s;
+    flex-shrink:0;
+  }
+  .toggle-row input:checked ~ .toggle-box{
+    background:var(--accent-2);border-color:var(--accent-2);
+    box-shadow:0 0 14px var(--glow);
+  }
+  .toggle-box svg{width:11px;height:11px;color:#0a0712;opacity:0;transition:opacity .15s}
+  .toggle-row input:checked ~ .toggle-box svg{opacity:1}
+
+  /* ───── Submit ───── */
+  .submit-wrap{
+    display:flex;flex-direction:column;align-items:center;
+    margin-top:1.5rem;gap:.9rem;
+  }
+  button.submit{
+    position:relative;
+    font-family:'Fraunces',serif;font-style:italic;font-weight:400;
+    font-size:1.15rem;letter-spacing:.01em;
+    color:#0a0712;
+    background:linear-gradient(135deg, #f3eadc 0%, #e9c46a 50%, #b794f6 100%);
+    background-size:200% 200%;
+    background-position:0% 50%;
+    border:none;border-radius:999px;
+    padding:1rem 2.6rem;
+    cursor:pointer;
+    transition:background-position .8s ease, transform .2s, box-shadow .35s;
+    box-shadow:0 12px 40px -10px rgba(180,148,246,.4), 0 0 0 1px rgba(255,255,255,.1) inset;
+    overflow:hidden;
+  }
+  button.submit:hover:not(:disabled){
+    background-position:100% 50%;
+    transform:translateY(-1px);
+    box-shadow:0 16px 50px -10px rgba(180,148,246,.55), 0 0 0 1px rgba(255,255,255,.15) inset;
+  }
+  button.submit:active{transform:translateY(0)}
+  button.submit:disabled{cursor:not-allowed;opacity:.7}
+  button.submit .arrow{display:inline-block;margin-left:.5rem;transition:transform .25s}
+  button.submit:hover:not(:disabled) .arrow{transform:translateX(4px)}
+
+  .submit-note{font-size:.78rem;color:var(--ink-mute);font-family:'JetBrains Mono',monospace;letter-spacing:.05em}
+
+  /* States */
+  .state{
+    text-align:center;
+    padding:clamp(2rem,6vw,3.5rem) 1.5rem;
+    background:var(--glass-bright);
+    border:1px solid var(--line);
+    border-radius:20px;
+    backdrop-filter:blur(20px);
+  }
+  .state h2{
+    font-family:'Fraunces',serif;font-weight:300;font-style:italic;
+    font-size:clamp(1.8rem,5vw,2.6rem);
+    margin-bottom:1rem;
+    background:linear-gradient(180deg, #fff, var(--accent));
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .state p{color:var(--ink-soft);max-width:42ch;margin:0 auto}
+  .state .icon{
+    width:60px;height:60px;margin:0 auto 1.2rem;
+    border-radius:50%;
+    background:linear-gradient(135deg, rgba(233,196,106,.2), rgba(180,148,246,.2));
+    border:1px solid var(--line-strong);
+    display:grid;place-items:center;
+    animation:bloom .8s cubic-bezier(.34,1.56,.64,1) forwards;
+    transform:scale(0);
+  }
+  .state .icon svg{width:28px;height:28px;color:var(--accent)}
+  @keyframes bloom{to{transform:scale(1)}}
+
+  .err-state{border-color:rgba(255,107,138,.25)}
+  .err-state .icon{background:rgba(255,107,138,.15)}
+  .err-state .icon svg{color:var(--danger)}
+  .err-state button{
+    margin-top:1.2rem;
+    background:transparent;
+    border:1px solid var(--line-strong);
+    color:var(--ink);
+    padding:.6rem 1.2rem;
+    border-radius:999px;
+    cursor:pointer;
+    font-family:inherit;font-size:.9rem;
+    transition:border-color .2s, background .2s;
+  }
+  .err-state button:hover{border-color:var(--ink);background:rgba(255,255,255,.05)}
+
+  /* Sparkles for success */
+  .sparkles{position:relative;display:inline-block}
+  .sparkles::before, .sparkles::after{
+    content:"✦";position:absolute;color:var(--accent);
+    font-size:.9rem;opacity:0;
+    animation:sparkle 2s ease-in-out infinite;
+  }
+  .sparkles::before{top:-12px;left:-18px;animation-delay:.3s}
+  .sparkles::after{top:-8px;right:-18px;animation-delay:.9s;font-size:.7rem}
+  @keyframes sparkle{
+    0%,100%{opacity:0;transform:scale(.6) rotate(0)}
+    50%{opacity:1;transform:scale(1) rotate(180deg)}
+  }
+
+  /* Footer */
+  footer{
+    margin-top:3rem;text-align:center;
+    color:var(--ink-mute);font-size:.78rem;
+    font-family:'JetBrains Mono',monospace;letter-spacing:.08em;
+  }
+  footer .dot{
+    display:inline-block;width:4px;height:4px;border-radius:50%;
+    background:var(--ink-mute);margin:0 .6rem;vertical-align:middle;
+  }
+
+  /* Loading spinner inside button */
+  .spinner{
+    display:inline-block;width:14px;height:14px;
+    border:2px solid rgba(10,7,18,.3);
+    border-top-color:#0a0712;
+    border-radius:50%;
+    animation:spin .8s linear infinite;
+    vertical-align:-2px;margin-right:.5rem;
+  }
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  /* ───── Mobile polish ───── */
+  @media (max-width:520px){
+    .wrap{padding-top:2.5rem}
+    .chips{grid-template-columns:repeat(auto-fill, minmax(95px, 1fr));gap:.45rem}
+    .chip{font-size:.78rem;padding:.6rem .35rem}
+    .card{border-radius:14px}
+    .card-head{margin-bottom:.85rem}
+    h1{letter-spacing:-.025em}
+    .eyebrow{font-size:.65rem;padding:.35rem .7rem}
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition:none !important}
+  }
+</style>
+</head>
+<body>
+  <div class="cosmos"></div>
+  <div class="aurora"></div>
+  <div class="stars" id="stars"></div>
+  <div class="grain"></div>
+
+  <main class="wrap" id="app">
+    <header class="hero">
+      <span class="eyebrow">DreamjourneyAI · model reviews</span>
+      <h1>Asking for <span class="ital">your opinions</span></h1>
+      <div class="intro">
+        <p>Hey guys, working on a project and if anyone would like to participate just fill this out and hit submit. You can leave it anonymous if you want, or have your Discord name credited.</p>
+        <p>If you don't use or have any experience with a model, just write <strong style="color:var(--accent)">NA</strong> next to it. Make it funny, informative, whatever you want — think of it as a review.</p>
+        <p style="color:var(--ink-mute);font-size:.92rem">There's no guarantee these will be used in the final project, so please keep that in mind. If we receive a lot of entries we might not use them all — please don't be hurt if you don't see yours. But I'm very hopeful they will be <span class="heart">♥</span></p>
+      </div>
+    </header>
+
+    <div class="divider">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 0l2.4 9.6L24 12l-9.6 2.4L12 24l-2.4-9.6L0 12l9.6-2.4z"/></svg>
+    </div>
+
+    <form id="reviewForm" novalidate>
+
+      <!-- Favorite model -->
+      <div class="card">
+        <div class="card-head">
+          <div class="label"><span class="num">01</span>My favorite model</div>
+          <span class="hint">pick one</span>
+        </div>
+        <div class="chips" id="favChips"></div>
+        <input type="hidden" id="favorite" name="favorite" value="" />
+      </div>
+
+      <!-- Why -->
+      <div class="card">
+        <div class="card-head">
+          <div class="label"><span class="num">02</span>Why?</div>
+          <span class="hint">tell me everything</span>
+        </div>
+        <textarea id="why" name="why" placeholder="What makes it sing for you..." rows="3"></textarea>
+      </div>
+
+      <!-- Per-model reviews -->
+      <div class="card">
+        <div class="card-head">
+          <div class="label"><span class="num">03</span>What I think of each model</div>
+          <span class="hint">NA is fine</span>
+        </div>
+        <div id="modelGrid" style="display:flex;flex-direction:column;gap:.7rem;"></div>
+      </div>
+
+      <!-- Additional thoughts -->
+      <div class="card">
+        <div class="card-head">
+          <div class="label"><span class="num">04</span>Additional thoughts</div>
+          <span class="hint">optional</span>
+        </div>
+        <textarea id="additional" name="additional" placeholder="Anything else on your mind about the models — patterns you've noticed, dream pairings, hot takes..." rows="4"></textarea>
+      </div>
+
+      <!-- Credit -->
+      <div class="card">
+        <div class="card-head">
+          <div class="label"><span class="num">05</span>Credit</div>
+          <span class="hint">your call</span>
+        </div>
+        <div class="credit-row">
+          <input type="text" id="discord" name="discord" placeholder="Discord username (e.g. yourname)" autocomplete="off" />
+          <label class="toggle-row">
+            <input type="checkbox" id="anon" />
+            <span class="toggle-box">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            </span>
+            <span>Keep me anonymous</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="submit-wrap">
+        <button type="submit" class="submit" id="submitBtn">
+          <span class="btn-text">Send my review</span>
+          <span class="arrow">→</span>
+        </button>
+        <span class="submit-note">one entry per visitor</span>
+      </div>
+    </form>
+
+    <footer>
+      DreamjourneyAI <span class="dot"></span> 2026 <span class="dot"></span> made with care
+    </footer>
+  </main>
+
+<script>
+(() => {
+  const WEBHOOK = "https://discord.com/api/webhooks/1509231420432842943/SaBPWld_xJhi-acdiIX25rG-j25h6LMHVwZXGQIL8kvXu6jM8VpzRkLqeettJ_lvBOkb";
+  const STORAGE_KEY = "djai_review_submitted_v1";
+
+  // Models with their accent colors + mythological taglines
+  const MODELS = [
+    { key:"amaterasu",   name:"Amaterasu",   tag:"sun goddess",       color:"var(--c-amaterasu)" },
+    { key:"athena",      name:"Athena",      tag:"wisdom · war",      color:"var(--c-athena)" },
+    { key:"gaia",        name:"Gaia",        tag:"earth mother",      color:"var(--c-gaia)" },
+    { key:"nyx",         name:"Nyx",         tag:"primordial night",  color:"var(--c-nyx)" },
+    { key:"minerva",     name:"Minerva",     tag:"wisdom roman",      color:"var(--c-minerva)" },
+    { key:"modelx",      name:"Model X",     tag:"the unknown",       color:"var(--c-modelx)" },
+    { key:"darkknight",  name:"Dark Knight", tag:"shadow vow",        color:"var(--c-darkknight)" },
+    { key:"magnum",      name:"Magnum",      tag:"opus magnum",       color:"var(--c-magnum)" },
+    { key:"unslopnemo",  name:"Unslopnemo",  tag:"deep current",      color:"var(--c-unslopnemo)" },
+    { key:"wizard",      name:"Wizard",      tag:"arcane craft",      color:"var(--c-wizard)" },
+    { key:"command",     name:"Command",     tag:"signal · order",    color:"var(--c-command)" },
+  ];
+
+  /* ── Stars generation ── */
+  const starsEl = document.getElementById("stars");
+  const STAR_COUNT = window.innerWidth < 600 ? 40 : 70;
+  for (let i = 0; i < STAR_COUNT; i++) {
+    const s = document.createElement("span");
+    s.style.top  = Math.random()*100 + "%";
+    s.style.left = Math.random()*100 + "%";
+    s.style.setProperty("--d", (2 + Math.random()*4).toFixed(2)+"s");
+    s.style.setProperty("--delay", (Math.random()*4).toFixed(2)+"s");
+    if (Math.random() > .85) { s.style.width = "3px"; s.style.height = "3px"; }
+    starsEl.appendChild(s);
+  }
+
+  /* ── Favorite chip picker ── */
+  const favChips = document.getElementById("favChips");
+  const favInput = document.getElementById("favorite");
+  MODELS.forEach(m => {
+    const c = document.createElement("button");
+    c.type = "button";
+    c.className = "chip";
+    c.dataset.value = m.name;
+    c.style.setProperty("--chip-color", m.color);
+    c.innerHTML = `<span class="dot"></span>${m.name}`;
+    c.addEventListener("click", () => {
+      document.querySelectorAll(".chip").forEach(x => x.classList.remove("active"));
+      c.classList.add("active");
+      favInput.value = m.name;
+    });
+    favChips.appendChild(c);
+  });
+
+  /* ── Per-model textarea grid ── */
+  const grid = document.getElementById("modelGrid");
+  MODELS.forEach(m => {
+    const card = document.createElement("div");
+    card.className = "model";
+    card.style.setProperty("--m-color", m.color);
+    card.innerHTML = `
+      <div class="model-head">
+        <div class="model-name">${m.name}</div>
+        <span class="model-tag">${m.tag}</span>
+      </div>
+      <textarea data-model="${m.key}" data-name="${m.name}" placeholder="Your thoughts on ${m.name}... (NA if you haven't used it)" rows="2"></textarea>
+    `;
+    grid.appendChild(card);
+  });
+
+  /* ── Anonymous toggle disables discord field ── */
+  const anonEl = document.getElementById("anon");
+  const discordEl = document.getElementById("discord");
+  anonEl.addEventListener("change", () => {
+    if (anonEl.checked) {
+      discordEl.value = "";
+      discordEl.placeholder = "Submitting anonymously ✦";
+      discordEl.disabled = true;
+      discordEl.style.opacity = ".4";
+    } else {
+      discordEl.placeholder = "Discord username (e.g. yourname)";
+      discordEl.disabled = false;
+      discordEl.style.opacity = "1";
+    }
+  });
+
+  /* ── Check if already submitted ── */
+  function alreadySubmitted() {
+    try { return !!localStorage.getItem(STORAGE_KEY); } catch { return false; }
+  }
+  function markSubmitted() {
+    try { localStorage.setItem(STORAGE_KEY, new Date().toISOString()); } catch {}
+  }
+
+  if (alreadySubmitted()) {
+    showAlreadyState();
+  }
+
+  /* ── Submit handler ── */
+  const form = document.getElementById("reviewForm");
+  const btn = document.getElementById("submitBtn");
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (alreadySubmitted()) return;
+
+    const favorite = favInput.value.trim();
+    const why = document.getElementById("why").value.trim();
+    const additional = document.getElementById("additional").value.trim();
+    const isAnon = anonEl.checked;
+    const discord = discordEl.value.trim();
+    const author = isAnon || !discord ? "Anonymous" : discord;
+
+    // Collect model reviews
+    const modelReviews = MODELS.map(m => {
+      const ta = document.querySelector(`textarea[data-model="${m.key}"]`);
+      return { name: m.name, value: (ta.value.trim() || "—") };
+    });
+
+    // Build Discord embed
+    const fields = [];
+    if (favorite) fields.push({ name: "✦ Favorite Model", value: favorite, inline: true });
+    if (why)      fields.push({ name: "Why", value: truncate(why, 1020) });
+
+    // Add model reviews — pack into a single field block if short, or each separately
+    const modelsBlock = modelReviews
+      .map(r => `**${r.name}** — ${truncate(r.value, 200)}`)
+      .join("\n");
+
+    if (modelsBlock.length <= 1020) {
+      fields.push({ name: "Model Reviews", value: modelsBlock });
+    } else {
+      // Split into two fields if too long
+      const mid = Math.ceil(modelReviews.length / 2);
+      fields.push({
+        name: "Model Reviews (1/2)",
+        value: modelReviews.slice(0, mid).map(r => `**${r.name}** — ${truncate(r.value, 180)}`).join("\n")
+      });
+      fields.push({
+        name: "Model Reviews (2/2)",
+        value: modelReviews.slice(mid).map(r => `**${r.name}** — ${truncate(r.value, 180)}`).join("\n")
+      });
+    }
+
+    if (additional) fields.push({ name: "Additional Thoughts", value: truncate(additional, 1020) });
+
+    const payload = {
+      username: "DreamjourneyAI Reviews",
+      embeds: [{
+        title: "✦ New Model Review",
+        description: `*A new entry has arrived from the dream.*`,
+        color: 0xb794f6,
+        fields,
+        footer: { text: `Submitted by ${author}` },
+        timestamp: new Date().toISOString()
+      }]
+    };
+
+    // UI: loading state
+    btn.disabled = true;
+    btn.innerHTML = `<span class="spinner"></span><span class="btn-text">Sending into the void…</span>`;
+
+    try {
+      const res = await fetch(WEBHOOK, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      if (!res.ok && res.status !== 204) throw new Error("Webhook returned " + res.status);
+      markSubmitted();
+      showSuccessState();
+    } catch (err) {
+      console.error(err);
+      showErrorState(err.message);
+    }
+  });
+
+  function truncate(s, n) { return s.length <= n ? s : s.slice(0, n - 1) + "…"; }
+
+  function showSuccessState() {
+    document.getElementById("app").innerHTML = `
+      <div class="state" style="opacity:0;animation:rise .8s ease-out forwards">
+        <div class="icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        </div>
+        <h2><span class="sparkles">Thank you</span></h2>
+        <p>Your review has been carried off into the dream. I really appreciate you taking the time — it means a lot. ✦</p>
+        <p style="margin-top:1rem;font-size:.85rem;color:var(--ink-mute);font-family:'JetBrains Mono',monospace">one entry per visitor · you may now close this tab</p>
+      </div>
+    `;
+  }
+
+  function showAlreadyState() {
+    document.getElementById("app").innerHTML = `
+      <div class="state" style="opacity:0;animation:rise .8s ease-out forwards">
+        <div class="icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        </div>
+        <h2>Already received</h2>
+        <p>Looks like you've already submitted a review from this device. Thank you — the project is one entry per visitor.</p>
+      </div>
+    `;
+  }
+
+  function showErrorState(msg) {
+    const app = document.getElementById("app");
+    const existing = document.querySelector(".err-state");
+    if (existing) existing.remove();
+
+    const el = document.createElement("div");
+    el.className = "state err-state";
+    el.style.marginTop = "1.5rem";
+    el.innerHTML = `
+      <div class="icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      </div>
+      <h2 style="background:linear-gradient(180deg,#fff,var(--danger));-webkit-background-clip:text;background-clip:text;color:transparent">Something went sideways</h2>
+      <p>The review didn't get through. This is usually a network hiccup. Try again in a moment?</p>
+      <button onclick="this.closest('.state').remove(); document.getElementById('submitBtn').disabled=false; document.getElementById('submitBtn').innerHTML='<span class=\\'btn-text\\'>Send my review</span><span class=\\'arrow\\'>→</span>';">Try again</button>
+    `;
+    app.appendChild(el);
+    el.scrollIntoView({ behavior:"smooth", block:"center" });
+  }
+})();
+</script>
+</body>
+</html>
